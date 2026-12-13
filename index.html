@@ -74,6 +74,9 @@
         <h1 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-100 uppercase">
           Favicon &amp; App Icon Builder
         </h1>
+        <span class="px-2 py-0.5 rounded-sm bg-blue-500/10 border border-blue-500/40 text-blue-300 font-mono text-xs font-medium">
+          v1.0.1
+        </span>
       </div>
       <div class="flex items-center gap-3 text-xs font-mono text-zinc-400">
         <span class="hidden sm:inline">CLIENT-SIDE</span>
@@ -121,8 +124,8 @@
       <div class="lg:col-span-5 flex flex-col">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">02. Adattamento Quadrato</span>
-          <button id="reset-demo-btn" type="button" class="text-xs font-mono text-zinc-400 hover:text-zinc-200 underline underline-offset-2">
-            Carica test SVG
+          <button id="clear-btn" type="button" disabled class="text-xs font-mono text-zinc-400 hover:text-zinc-200 disabled:opacity-40 disabled:pointer-events-none underline underline-offset-2 cursor-pointer">
+            Svuota / Reset
           </button>
         </div>
 
@@ -180,53 +183,68 @@
         <span class="text-xs font-mono text-zinc-500">Ridimensionamento bicubico ad alta qualità</span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
         
         <!-- Card 512x512 -->
-        <div class="rounded-md border border-border bg-panel p-3.5 flex flex-col justify-between">
+        <div class="lg:col-span-3 rounded-md border border-border bg-panel p-3.5 flex flex-col justify-between">
           <div class="flex items-center justify-between mb-3">
             <span class="font-mono text-xs font-semibold text-zinc-200">icon-512.png</span>
             <span class="font-mono text-[11px] text-zinc-400 bg-surface px-1.5 py-0.5 rounded-sm border border-border">512x512</span>
           </div>
-          <div class="checkerboard rounded-sm border border-border aspect-square w-full max-w-[160px] mx-auto flex items-center justify-center overflow-hidden p-2">
-            <canvas id="preview-512" class="max-w-full max-h-full object-contain"></canvas>
+          <div class="checkerboard rounded-sm border border-border aspect-square w-full max-w-[150px] mx-auto flex items-center justify-center overflow-hidden p-2 relative">
+            <span class="empty-placeholder font-mono text-[11px] text-zinc-400 bg-panel/80 px-2 py-0.5 rounded-sm border border-border">Vuoto</span>
+            <canvas id="preview-512" class="hidden max-w-full max-h-full object-contain"></canvas>
           </div>
           <div class="mt-3 pt-2.5 border-t border-border/70 flex items-center justify-between text-xs font-mono">
             <span id="size-512" class="text-zinc-500">-- KB</span>
-            <button type="button" data-download="512" class="single-dl-btn text-blue-400 hover:text-blue-300 disabled:opacity-40 disabled:pointer-events-none" disabled>
+            <button type="button" data-download="512" class="single-dl-btn text-blue-400 hover:text-blue-300 disabled:opacity-40 disabled:pointer-events-none cursor-pointer" disabled>
               Scarica PNG
             </button>
           </div>
         </div>
 
         <!-- Card 192x192 -->
-        <div class="rounded-md border border-border bg-panel p-3.5 flex flex-col justify-between">
+        <div class="lg:col-span-3 rounded-md border border-border bg-panel p-3.5 flex flex-col justify-between">
           <div class="flex items-center justify-between mb-3">
             <span class="font-mono text-xs font-semibold text-zinc-200">icon-192.png</span>
             <span class="font-mono text-[11px] text-zinc-400 bg-surface px-1.5 py-0.5 rounded-sm border border-border">192x192</span>
           </div>
-          <div class="checkerboard rounded-sm border border-border aspect-square w-full max-w-[160px] mx-auto flex items-center justify-center overflow-hidden p-2">
-            <canvas id="preview-192" class="max-w-full max-h-full object-contain"></canvas>
+          <div class="checkerboard rounded-sm border border-border aspect-square w-full max-w-[150px] mx-auto flex items-center justify-center overflow-hidden p-2 relative">
+            <span class="empty-placeholder font-mono text-[11px] text-zinc-400 bg-panel/80 px-2 py-0.5 rounded-sm border border-border">Vuoto</span>
+            <canvas id="preview-192" class="hidden max-w-full max-h-full object-contain"></canvas>
           </div>
           <div class="mt-3 pt-2.5 border-t border-border/70 flex items-center justify-between text-xs font-mono">
             <span id="size-192" class="text-zinc-500">-- KB</span>
-            <button type="button" data-download="192" class="single-dl-btn text-blue-400 hover:text-blue-300 disabled:opacity-40 disabled:pointer-events-none" disabled>
+            <button type="button" data-download="192" class="single-dl-btn text-blue-400 hover:text-blue-300 disabled:opacity-40 disabled:pointer-events-none cursor-pointer" disabled>
               Scarica PNG
             </button>
           </div>
         </div>
 
-        <!-- Card favicon.ico (Multi-risoluzione 32x32 + 16x16) -->
-        <div class="sm:col-span-2 rounded-md border border-border bg-panel p-3.5 flex flex-col justify-between">
+        <!-- Card favicon.ico (Multi-risoluzione 48x48 + 32x32 + 16x16) -->
+        <div class="sm:col-span-2 lg:col-span-6 rounded-md border border-border bg-panel p-3.5 flex flex-col justify-between">
           <div class="flex items-center justify-between mb-3">
             <span class="font-mono text-xs font-semibold text-zinc-200">favicon.ico</span>
-            <span class="font-mono text-[11px] text-zinc-400 bg-surface px-1.5 py-0.5 rounded-sm border border-border">ICO (32x32 + 16x16)</span>
+            <span class="font-mono text-[11px] text-zinc-400 bg-surface px-1.5 py-0.5 rounded-sm border border-border">ICO (48x48 + 32x32 + 16x16)</span>
           </div>
           
-          <div class="grid grid-cols-2 gap-3 my-auto py-2">
+          <div class="grid grid-cols-3 gap-2.5 my-auto py-1">
+            <!-- 48x48 -->
+            <div class="flex flex-col items-center justify-center bg-surface/60 border border-border rounded-sm p-2.5">
+              <div class="flex items-center gap-2 mb-2 min-h-[56px]">
+                <div class="checkerboard-sm border border-border p-1 flex items-center justify-center">
+                  <canvas id="preview-48" class="w-9 h-9"></canvas>
+                </div>
+                <div class="checkerboard-sm border border-border p-1 flex items-center justify-center">
+                  <canvas id="preview-48-zoom" class="w-12 h-12 pixelated"></canvas>
+                </div>
+              </div>
+              <span class="font-mono text-[11px] text-zinc-400 text-center">48x48 px</span>
+            </div>
+
             <!-- 32x32 -->
-            <div class="flex flex-col items-center justify-center bg-surface/60 border border-border rounded-sm p-3">
-              <div class="flex items-center gap-3 mb-2">
+            <div class="flex flex-col items-center justify-center bg-surface/60 border border-border rounded-sm p-2.5">
+              <div class="flex items-center gap-2 mb-2 min-h-[56px]">
                 <div class="checkerboard-sm border border-border p-1 flex items-center justify-center">
                   <canvas id="preview-32" class="w-8 h-8"></canvas>
                 </div>
@@ -234,12 +252,12 @@
                   <canvas id="preview-32-zoom" class="w-12 h-12 pixelated"></canvas>
                 </div>
               </div>
-              <span class="font-mono text-[11px] text-zinc-400">32x32 px (1x / zoom)</span>
+              <span class="font-mono text-[11px] text-zinc-400 text-center">32x32 px</span>
             </div>
 
             <!-- 16x16 -->
-            <div class="flex flex-col items-center justify-center bg-surface/60 border border-border rounded-sm p-3">
-              <div class="flex items-center gap-3 mb-2">
+            <div class="flex flex-col items-center justify-center bg-surface/60 border border-border rounded-sm p-2.5">
+              <div class="flex items-center gap-2 mb-2 min-h-[56px]">
                 <div class="checkerboard-sm border border-border p-1.5 flex items-center justify-center">
                   <canvas id="preview-16" class="w-4 h-4"></canvas>
                 </div>
@@ -247,13 +265,13 @@
                   <canvas id="preview-16-zoom" class="w-12 h-12 pixelated"></canvas>
                 </div>
               </div>
-              <span class="font-mono text-[11px] text-zinc-400">16x16 px (1x / zoom)</span>
+              <span class="font-mono text-[11px] text-zinc-400 text-center">16x16 px</span>
             </div>
           </div>
 
           <div class="mt-3 pt-2.5 border-t border-border/70 flex items-center justify-between text-xs font-mono">
-            <span id="size-ico" class="text-zinc-500">-- KB (2 directory entries)</span>
-            <button type="button" data-download="ico" class="single-dl-btn text-blue-400 hover:text-blue-300 disabled:opacity-40 disabled:pointer-events-none" disabled>
+            <span id="size-ico" class="text-zinc-500">-- KB (3 directory entries)</span>
+            <button type="button" data-download="ico" class="single-dl-btn text-blue-400 hover:text-blue-300 disabled:opacity-40 disabled:pointer-events-none cursor-pointer" disabled>
               Scarica ICO
             </button>
           </div>
@@ -281,7 +299,7 @@
             </li>
             <li class="flex items-center justify-between">
               <span>favicon.ico</span>
-              <span class="text-zinc-500">ICO 16x16, 32x32</span>
+              <span class="text-zinc-500">ICO 16x16, 32x32, 48x48</span>
             </li>
           </ul>
         </div>
@@ -307,7 +325,7 @@
         </div>
 
         <div class="relative mt-2 flex-1 flex">
-          <pre id="html-snippet" class="w-full rounded-sm border border-border bg-surface p-3.5 font-mono text-xs text-zinc-300 overflow-x-auto leading-relaxed select-all">&lt;link rel="icon" href="/favicon.ico" sizes="32x32"&gt;
+          <pre id="html-snippet" class="w-full rounded-sm border border-border bg-surface p-3.5 font-mono text-xs text-zinc-300 overflow-x-auto leading-relaxed select-all">&lt;link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"&gt;
 &lt;link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"&gt;
 &lt;link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png"&gt;
 &lt;link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png"&gt;</pre>
@@ -322,7 +340,7 @@
   <footer class="border-t border-border bg-panel/40 mt-8">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-zinc-500">
       <span>Elaborazione locale in memoria. Nessun file viene inviato a server esterni.</span>
-      <span>ICONDIR Multi-Size ICO Builder</span>
+      <span>ICONDIR Multi-Size ICO Builder v1.0.1</span>
     </div>
   </footer>
 
@@ -359,10 +377,11 @@
     const bgColorPicker = document.getElementById('bg-color-picker');
     const bgColorHex = document.getElementById('bg-color-hex');
     const bgSolidBtn = document.getElementById('bg-solid-btn');
-    const resetDemoBtn = document.getElementById('reset-demo-btn');
+    const clearBtn = document.getElementById('clear-btn');
 
     const downloadZipBtn = document.getElementById('download-zip-btn');
     const singleDlBtns = document.querySelectorAll('.single-dl-btn');
+    const emptyPlaceholders = document.querySelectorAll('.empty-placeholder');
     const copyHtmlBtn = document.getElementById('copy-html-btn');
     const htmlSnippet = document.getElementById('html-snippet');
 
@@ -424,17 +443,46 @@
     }
 
     /**
-     * Crea un SVG geometrico di test al primo avvio per rendere subito operativi i controlli
+     * Ripristina lo stato iniziale completamente vuoto
      */
-    function loadDefaultSample() {
-      const svgCode = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-        <rect x="32" y="32" width="448" height="448" rx="96" fill="#2563eb"/>
-        <path d="M168 160h176v48H224v44h104v48H224v84h-56V160z" fill="#ffffff"/>
-        <circle cx="348" cy="348" r="28" fill="#93c5fd"/>
-      </svg>`;
-      const blob = new Blob([svgCode], { type: 'image/svg+xml' });
-      const file = new File([blob], 'sample-mark.svg', { type: 'image/svg+xml' });
-      loadImageFile(file, 'Campione vettoriale');
+    function resetAppState() {
+      state.sourceImage = null;
+      state.sourceName = '';
+      state.outputs.png512 = null;
+      state.outputs.png192 = null;
+      state.outputs.ico = null;
+
+      fileInput.value = '';
+      sourceMeta.textContent = 'Nessun file caricato';
+      statusBanner.classList.add('hidden');
+
+      // Ripristina placeholder vuoti sulle card 512 e 192
+      emptyPlaceholders.forEach(el => el.classList.remove('hidden'));
+      ['preview-512', 'preview-192'].forEach(id => {
+        const c = document.getElementById(id);
+        if (c) {
+          c.classList.add('hidden');
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+        }
+      });
+
+      // Pulisci i canvas ICO (48, 32, 16 + zoom)
+      ['preview-48', 'preview-48-zoom', 'preview-32', 'preview-32-zoom', 'preview-16', 'preview-16-zoom'].forEach(id => {
+        const c = document.getElementById(id);
+        if (c) {
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+        }
+      });
+
+      document.getElementById('size-512').textContent = '-- KB';
+      document.getElementById('size-192').textContent = '-- KB';
+      document.getElementById('size-ico').textContent = '-- KB (3 directory entries)';
+
+      downloadZipBtn.disabled = true;
+      clearBtn.disabled = true;
+      singleDlBtns.forEach(btn => btn.disabled = true);
     }
 
     /**
@@ -504,7 +552,7 @@
     }
 
     /**
-     * Costruisce un vero file binario .ICO multi-risoluzione (es. 16x16 e 32x32)
+     * Costruisce un vero file binario .ICO multi-risoluzione (es. 16x16, 32x32 e 48x48)
      * seguendo la specifica Microsoft ICONDIR + ICONDIRENTRY con payload PNG incapsulati.
      */
     function buildMultiResolutionIco(pngEntries) {
@@ -553,50 +601,46 @@
     }
 
     /**
-     * Copia un canvas offscreen su un canvas visibile nel DOM
-     */
-    function paintPreviewCanvas(targetId, sourceCanvas) {
-      const target = document.getElementById(targetId);
-      if (!target) return;
-      target.width = sourceCanvas.width;
-      target.height = sourceCanvas.height;
-      const ctx = target.getContext('2d');
-      ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, target.width, target.height);
-      ctx.drawImage(sourceCanvas, 0, 0);
-    }
-
-    /**
-     * Rigenera tutte le risoluzioni (512, 192, 32, 16), aggiorna le anteprime e prepara i Blob
+     * Rigenera tutte le risoluzioni (512, 192, 48, 32, 16), aggiorna le anteprime e prepara i Blob
      */
     async function processAllOutputs() {
       if (!state.sourceImage) return;
 
       const canvas512 = renderSquareCanvas(512);
       const canvas192 = renderSquareCanvas(192);
+      const canvas48  = renderSquareCanvas(48);
       const canvas32  = renderSquareCanvas(32);
       const canvas16  = renderSquareCanvas(16);
+
+      // Mostra i canvas 512/192 e nascondi i placeholder "Vuoto"
+      emptyPlaceholders.forEach(el => el.classList.add('hidden'));
+      document.getElementById('preview-512').classList.remove('hidden');
+      document.getElementById('preview-192').classList.remove('hidden');
 
       // Aggiorna anteprime visive
       paintPreviewCanvas('preview-512', canvas512);
       paintPreviewCanvas('preview-192', canvas192);
+      paintPreviewCanvas('preview-48', canvas48);
+      paintPreviewCanvas('preview-48-zoom', canvas48);
       paintPreviewCanvas('preview-32', canvas32);
       paintPreviewCanvas('preview-32-zoom', canvas32);
       paintPreviewCanvas('preview-16', canvas16);
       paintPreviewCanvas('preview-16-zoom', canvas16);
 
       // Genera dati binari PNG
-      const [data512, data192, data32, data16] = await Promise.all([
+      const [data512, data192, data48, data32, data16] = await Promise.all([
         canvasToPngData(canvas512),
         canvasToPngData(canvas192),
+        canvasToPngData(canvas48),
         canvasToPngData(canvas32),
         canvasToPngData(canvas16)
       ]);
 
-      // Costruisci favicon.ico multi-risoluzione (16x16 e 32x32)
+      // Costruisci favicon.ico multi-risoluzione (16x16, 32x32 e 48x48)
       const icoBlob = buildMultiResolutionIco([
         { size: 16, bytes: data16.bytes },
-        { size: 32, bytes: data32.bytes }
+        { size: 32, bytes: data32.bytes },
+        { size: 48, bytes: data48.bytes }
       ]);
 
       state.outputs.png512 = data512.blob;
@@ -606,10 +650,11 @@
       // Aggiorna dimensioni file nell'interfaccia
       document.getElementById('size-512').textContent = formatBytes(data512.blob.size);
       document.getElementById('size-192').textContent = formatBytes(data192.blob.size);
-      document.getElementById('size-ico').textContent = `${formatBytes(icoBlob.size)} (16x16 + 32x32)`;
+      document.getElementById('size-ico').textContent = `${formatBytes(icoBlob.size)} (16x16 + 32x32 + 48x48)`;
 
-      // Abilita pulsanti di download
+      // Abilita pulsanti di download e reset
       downloadZipBtn.disabled = false;
+      clearBtn.disabled = false;
       singleDlBtns.forEach(btn => btn.disabled = false);
     }
 
@@ -746,7 +791,7 @@
       processAllOutputs();
     });
 
-    resetDemoBtn.addEventListener('click', loadDefaultSample);
+    clearBtn.addEventListener('click', resetAppState);
 
     /**
      * Download singoli file
@@ -816,9 +861,9 @@
       }
     });
 
-    // Inizializzazione al caricamento
+    // Inizializzazione allo stato vuoto
     window.addEventListener('DOMContentLoaded', () => {
-      loadDefaultSample();
+      resetAppState();
     });
   </script>
 </body>

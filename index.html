@@ -3,868 +3,1482 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Generatore Favicon & Web Icons</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- JSZip per generazione archivio client-side -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <!-- Google Fonts: Saira & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Saira', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            surface: '#0f1115',
-            panel: '#161920',
-            border: '#262b36',
-            accent: '#3b82f6',
-            accentHover: '#2563eb',
-          }
-        }
+  <title>Generatore Favicon &amp; Icone Web v1.0.1</title>
+  <style>
+    :root {
+      --bg-app: #0c0e12;
+      --bg-panel: #141820;
+      --bg-surface: #1b212c;
+      --bg-surface-hover: #232b3a;
+      --border: #2a3344;
+      --border-strong: #3b475e;
+      --text-main: #edf2f7;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    svg {
+      display: inline-block;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Layout principale compatto a schermo pieno */
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .version-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Pulsanti */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-accent-soft {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.5);
+      color: #93c5fd;
+    }
+
+    .btn-accent-soft:hover:not(:disabled) {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: var(--accent);
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
+
+    /* Barra di stato */
+    .status-banner {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      display: none;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    .status-banner.success {
+      background: var(--success-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .status-banner.error {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .status-banner.info {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+    }
+
+    /* Sezione superiore: Sorgente + Parametri */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .top-grid {
+        grid-template-columns: 1fr;
       }
     }
-  </script>
 
-  <style>
-    /* Sfondo a scacchiera per verifica trasparenza */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .meta-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Drop Zone */
+    .drop-zone {
+      flex: 1;
+      min-height: 148px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: rgba(12, 14, 18, 0.55);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      transition: border-color 0.15s, background-color 0.15s;
+      outline: none;
+    }
+
+    .drop-zone:focus,
+    .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .drop-zone.paste-flash {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .drop-icon {
+      width: 26px;
+      height: 26px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .drop-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .drop-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .drop-hint {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Controlli di adattamento */
+    .controls-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .control-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface-hover);
+      color: var(--text-main);
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 220px;
+    }
+
+    .range-wrap input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .range-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-main);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .bg-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .color-picker {
+      width: 28px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .color-picker:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Griglia Anteprime Output */
+    .outputs-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .outputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.45fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .outputs-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .ico-card {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .outputs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .asset-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .asset-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .asset-spec {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Sfondo a scacchiera per trasparenze */
     .checkerboard {
-      background-color: #1c2029;
-      background-image: 
-        linear-gradient(45deg, #262b36 25%, transparent 25%), 
-        linear-gradient(-45deg, #262b36 25%, transparent 25%), 
-        linear-gradient(45deg, transparent 75%, #262b36 75%), 
-        linear-gradient(-45deg, transparent 75%, #262b36 75%);
-      background-size: 12px 12px;
-      background-position: 0 0, 0 6px, 6px -6px, -6px 0px;
+      background-color: #161a22;
+      background-image:
+        linear-gradient(45deg, #222834 25%, transparent 25%),
+        linear-gradient(-45deg, #222834 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #222834 75%),
+        linear-gradient(-45deg, transparent 75%, #222834 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
     }
 
-    .checkerboard-sm {
-      background-color: #1c2029;
-      background-image: 
-        linear-gradient(45deg, #262b36 25%, transparent 25%), 
-        linear-gradient(-45deg, #262b36 25%, transparent 25%), 
-        linear-gradient(45deg, transparent 75%, #262b36 75%), 
-        linear-gradient(-45deg, transparent 75%, #262b36 75%);
-      background-size: 8px 8px;
-      background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
+    .preview-stage {
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 10px;
     }
 
-    /* Pixelated rendering per anteprima 16x16 e 32x32 ingrandite */
-    .pixelated {
+    .preview-stage canvas {
+      display: block;
+      max-width: 132px;
+      max-height: 132px;
+      width: auto;
+      height: auto;
+      border-radius: 2px;
+    }
+
+    .preview-stage canvas.hidden,
+    .empty-state.hidden {
+      display: none;
+    }
+
+    .empty-state {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    /* Sub-griglia per favicon.ico (48, 32, 16) */
+    .ico-stages {
+      height: 156px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px;
+      align-items: center;
+    }
+
+    .ico-slot {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px;
+      background: rgba(12, 14, 18, 0.45);
+      border: 1px solid rgba(42, 51, 68, 0.75);
+      border-radius: var(--radius-sm);
+    }
+
+    .ico-slot-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .ico-canvas-pair {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .ico-canvas-pair canvas {
+      display: block;
       image-rendering: pixelated;
-      image-rendering: crisp-edges;
+    }
+
+    .ico-slot-sub {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-dim);
+    }
+
+    .asset-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .file-size {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Snippet HTML */
+    .code-box {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      overflow-x: auto;
+      white-space: pre;
     }
   </style>
 </head>
-<body class="bg-surface text-zinc-200 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-blue-200">
-
-  <!-- Barra Superiore -->
-  <header class="border-b border-border bg-panel/80 backdrop-blur-sm sticky top-0 z-10">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-2.5 h-2.5 bg-blue-500 rounded-xs"></div>
-        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-100 uppercase">
-          Favicon &amp; App Icon Builder
-        </h1>
-        <span class="px-2 py-0.5 rounded-sm bg-blue-500/10 border border-blue-500/40 text-blue-300 font-mono text-xs font-medium">
-          v1.0.1
-        </span>
+<body>
+  <div class="app-shell">
+    <!-- Intestazione -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">ICO</div>
+        <h1 class="brand-title">Generatore Favicon &amp; Icone Web</h1>
+        <span class="version-badge">v1.0.1</span>
       </div>
-      <div class="flex items-center gap-3 text-xs font-mono text-zinc-400">
-        <span class="hidden sm:inline">CLIENT-SIDE</span>
-        <span class="px-2 py-0.5 rounded-sm bg-zinc-800 border border-border text-zinc-300">CTRL+V PRONTO</span>
+
+      <div class="topbar-actions">
+        <button id="clear-btn" type="button" class="btn" disabled>
+          Svuota / Reset
+        </button>
+        <button id="download-zip-btn" type="button" class="btn btn-primary" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          Scarica favicon-pack.zip
+        </button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- Contenuto Principale -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Messaggi di stato -->
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
 
-    <!-- Notifica di stato (Messaggio non invasivo) -->
-    <div id="status-banner" class="hidden rounded-md border px-4 py-2.5 text-xs font-mono flex items-center justify-between transition-all">
-      <span id="status-text"></span>
-      <button id="status-close" class="text-zinc-400 hover:text-zinc-100 ml-4 uppercase">Chiudi</button>
-    </div>
-
-    <!-- Sezione 1: Sorgente e Configurazione -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      
-      <!-- Area Drop / Paste -->
-      <div class="lg:col-span-7 flex flex-col">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">01. Sorgente Immagine</span>
-          <span id="source-meta" class="text-xs font-mono text-zinc-500">Nessun file caricato</span>
+    <!-- Sezione 01 & 02 -->
+    <div class="top-grid">
+      <!-- 01. Sorgente -->
+      <section class="card" aria-labelledby="label-source">
+        <div class="card-header">
+          <span id="label-source" class="section-label">01. Sorgente Immagine</span>
+          <span id="source-meta" class="meta-tag">Nessun file caricato</span>
         </div>
 
-        <label id="drop-zone" for="file-input" class="flex-1 min-h-[180px] rounded-md border-2 border-dashed border-border hover:border-blue-500/70 bg-panel/60 hover:bg-panel transition-colors cursor-pointer flex flex-col items-center justify-center p-6 text-center group relative overflow-hidden">
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="region" aria-label="Area caricamento o incolla immagine">
           <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/bmp" class="sr-only">
-          
-          <svg class="w-8 h-8 text-zinc-500 group-hover:text-blue-400 transition-colors mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="square" stroke-linejoin="miter" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+
+          <svg class="drop-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
           </svg>
 
-          <p class="text-sm font-medium text-zinc-200">
-            Trascina un'immagine qui, <span class="text-blue-400 underline underline-offset-4">sfoglia</span> o incolla (<span class="font-mono text-xs bg-zinc-800 px-1.5 py-0.5 rounded-sm border border-border">Ctrl+V</span>)
-          </p>
-          <p class="text-xs font-mono text-zinc-500 mt-1.5">
-            Formati: PNG, JPG, WebP, SVG, GIF, BMP
-          </p>
-        </label>
-      </div>
+          <p class="drop-title">Trascina un'immagine qui, selezionala dal disco oppure incollala</p>
 
-      <!-- Parametri di Adattamento -->
-      <div class="lg:col-span-5 flex flex-col">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">02. Adattamento Quadrato</span>
-          <button id="clear-btn" type="button" disabled class="text-xs font-mono text-zinc-400 hover:text-zinc-200 disabled:opacity-40 disabled:pointer-events-none underline underline-offset-2 cursor-pointer">
-            Svuota / Reset
-          </button>
+          <div class="drop-actions">
+            <button id="browse-btn" type="button" class="btn">Sfoglia file</button>
+            <button id="paste-btn" type="button" class="btn btn-accent-soft">Incolla da Appunti (Ctrl+V)</button>
+          </div>
+
+          <p class="drop-hint">Formati supportati: PNG, JPG, WebP, SVG, GIF, BMP</p>
+        </div>
+      </section>
+
+      <!-- 02. Parametri -->
+      <section class="card" aria-labelledby="label-params">
+        <div class="card-header">
+          <span id="label-params" class="section-label">02. Parametri di Adattamento</span>
+          <span class="meta-tag">Rendering Locale 32-bit</span>
         </div>
 
-        <div class="flex-1 rounded-md border border-border bg-panel p-4 flex flex-col justify-between space-y-4">
-          
-          <!-- Modalità Fit -->
-          <div>
-            <label class="block text-xs font-mono text-zinc-400 mb-2">PROPORZIONI E RITAGLIO</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-fit="contain" class="fit-btn active-fit px-3 py-2 rounded-sm border text-xs font-medium text-left transition-colors border-blue-500 bg-blue-500/10 text-blue-300">
-                <div class="font-semibold">Adatta (Contain)</div>
-                <div class="text-[11px] text-zinc-400 font-mono mt-0.5">Intera immagine</div>
-              </button>
-              <button type="button" data-fit="cover" class="fit-btn px-3 py-2 rounded-sm border text-xs font-medium text-left transition-colors border-border bg-surface text-zinc-300 hover:border-zinc-600">
-                <div class="font-semibold">Riempi (Cover)</div>
-                <div class="text-[11px] text-zinc-400 font-mono mt-0.5">Ritaglio centrato</div>
-              </button>
+        <div class="controls-list">
+          <div class="control-row">
+            <span class="control-label">Proporzioni</span>
+            <div class="segmented" role="group" aria-label="Modalità adattamento">
+              <button type="button" class="seg-btn active" data-fit="contain">Adatta (Contain)</button>
+              <button type="button" class="seg-btn" data-fit="cover">Riempi (Cover)</button>
             </div>
           </div>
 
-          <!-- Margine interno (Padding) -->
-          <div>
-            <div class="flex justify-between items-center mb-1.5">
-              <label for="padding-range" class="text-xs font-mono text-zinc-400">MARGINE INTERNO (CONTAIN)</label>
-              <span id="padding-val" class="text-xs font-mono text-zinc-200">0%</span>
-            </div>
-            <input id="padding-range" type="range" min="0" max="25" value="0" class="w-full accent-blue-500 h-1.5 bg-zinc-800 rounded-sm cursor-pointer">
-          </div>
-
-          <!-- Sfondo -->
-          <div>
-            <label class="block text-xs font-mono text-zinc-400 mb-2">RIEMPIMENTO SFONDO</label>
-            <div class="flex items-center gap-2">
-              <button type="button" id="bg-transparent-btn" class="px-3 py-1.5 rounded-sm border border-blue-500 bg-blue-500/10 text-blue-300 text-xs font-mono transition-colors">
-                Trasparente
-              </button>
-              <div class="flex items-center gap-2 flex-1 bg-surface border border-border rounded-sm px-2.5 py-1">
-                <input id="bg-color-picker" type="color" value="#ffffff" class="w-5 h-5 bg-transparent border-0 cursor-pointer p-0">
-                <span id="bg-color-hex" class="text-xs font-mono text-zinc-400 uppercase">#FFFFFF</span>
-                <button type="button" id="bg-solid-btn" class="ml-auto text-xs font-mono text-zinc-400 hover:text-zinc-200">
-                  Applica
-                </button>
-              </div>
+          <div class="control-row">
+            <label for="padding-range" class="control-label">Margine interno</label>
+            <div class="range-wrap">
+              <input id="padding-range" type="range" min="0" max="25" step="1" value="0">
+              <span id="padding-val" class="range-val">0%</span>
             </div>
           </div>
 
+          <div class="control-row">
+            <span class="control-label">Sfondo canvas</span>
+            <div class="bg-controls">
+              <label class="checkbox-label">
+                <input id="bg-transparent" type="checkbox" checked>
+                <span>Trasparente</span>
+              </label>
+              <input id="bg-color" type="color" value="#0f172a" class="color-picker" disabled title="Colore sfondo">
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
 
-    <!-- Sezione 2: Anteprima Output Generati -->
-    <section>
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">03. Anteprima Asset Generati</span>
-        <span class="text-xs font-mono text-zinc-500">Ridimensionamento bicubico ad alta qualità</span>
+    <!-- 03. Anteprima Asset Generati -->
+    <section class="outputs-section" aria-labelledby="label-outputs">
+      <div class="card-header">
+        <span id="label-outputs" class="section-label">03. File Generati e Anteprima</span>
+        <span class="meta-tag">3 file inclusi nell'archivio ZIP</span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
-        
-        <!-- Card 512x512 -->
-        <div class="lg:col-span-3 rounded-md border border-border bg-panel p-3.5 flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span class="font-mono text-xs font-semibold text-zinc-200">icon-512.png</span>
-            <span class="font-mono text-[11px] text-zinc-400 bg-surface px-1.5 py-0.5 rounded-sm border border-border">512x512</span>
+      <div class="outputs-grid">
+        <!-- icon-512.png -->
+        <article class="card">
+          <div class="asset-header">
+            <span class="asset-title">icon-512.png</span>
+            <span class="asset-spec">512x512 px</span>
           </div>
-          <div class="checkerboard rounded-sm border border-border aspect-square w-full max-w-[150px] mx-auto flex items-center justify-center overflow-hidden p-2 relative">
-            <span class="empty-placeholder font-mono text-[11px] text-zinc-400 bg-panel/80 px-2 py-0.5 rounded-sm border border-border">Vuoto</span>
-            <canvas id="preview-512" class="hidden max-w-full max-h-full object-contain"></canvas>
-          </div>
-          <div class="mt-3 pt-2.5 border-t border-border/70 flex items-center justify-between text-xs font-mono">
-            <span id="size-512" class="text-zinc-500">-- KB</span>
-            <button type="button" data-download="512" class="single-dl-btn text-blue-400 hover:text-blue-300 disabled:opacity-40 disabled:pointer-events-none cursor-pointer" disabled>
-              Scarica PNG
-            </button>
-          </div>
-        </div>
 
-        <!-- Card 192x192 -->
-        <div class="lg:col-span-3 rounded-md border border-border bg-panel p-3.5 flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span class="font-mono text-xs font-semibold text-zinc-200">icon-192.png</span>
-            <span class="font-mono text-[11px] text-zinc-400 bg-surface px-1.5 py-0.5 rounded-sm border border-border">192x192</span>
+          <div class="preview-stage checkerboard">
+            <span class="empty-state" data-empty>In attesa di immagine</span>
+            <canvas id="preview-512" width="512" height="512" class="hidden"></canvas>
           </div>
-          <div class="checkerboard rounded-sm border border-border aspect-square w-full max-w-[150px] mx-auto flex items-center justify-center overflow-hidden p-2 relative">
-            <span class="empty-placeholder font-mono text-[11px] text-zinc-400 bg-panel/80 px-2 py-0.5 rounded-sm border border-border">Vuoto</span>
-            <canvas id="preview-192" class="hidden max-w-full max-h-full object-contain"></canvas>
-          </div>
-          <div class="mt-3 pt-2.5 border-t border-border/70 flex items-center justify-between text-xs font-mono">
-            <span id="size-192" class="text-zinc-500">-- KB</span>
-            <button type="button" data-download="192" class="single-dl-btn text-blue-400 hover:text-blue-300 disabled:opacity-40 disabled:pointer-events-none cursor-pointer" disabled>
-              Scarica PNG
-            </button>
-          </div>
-        </div>
 
-        <!-- Card favicon.ico (Multi-risoluzione 48x48 + 32x32 + 16x16) -->
-        <div class="sm:col-span-2 lg:col-span-6 rounded-md border border-border bg-panel p-3.5 flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span class="font-mono text-xs font-semibold text-zinc-200">favicon.ico</span>
-            <span class="font-mono text-[11px] text-zinc-400 bg-surface px-1.5 py-0.5 rounded-sm border border-border">ICO (48x48 + 32x32 + 16x16)</span>
+          <div class="asset-footer">
+            <span id="size-512" class="file-size">-- KB</span>
+            <button type="button" class="btn btn-sm single-dl" data-target="png512" disabled>Scarica PNG</button>
           </div>
-          
-          <div class="grid grid-cols-3 gap-2.5 my-auto py-1">
-            <!-- 48x48 -->
-            <div class="flex flex-col items-center justify-center bg-surface/60 border border-border rounded-sm p-2.5">
-              <div class="flex items-center gap-2 mb-2 min-h-[56px]">
-                <div class="checkerboard-sm border border-border p-1 flex items-center justify-center">
-                  <canvas id="preview-48" class="w-9 h-9"></canvas>
-                </div>
-                <div class="checkerboard-sm border border-border p-1 flex items-center justify-center">
-                  <canvas id="preview-48-zoom" class="w-12 h-12 pixelated"></canvas>
-                </div>
+        </article>
+
+        <!-- icon-192.png -->
+        <article class="card">
+          <div class="asset-header">
+            <span class="asset-title">icon-192.png</span>
+            <span class="asset-spec">192x192 px</span>
+          </div>
+
+          <div class="preview-stage checkerboard">
+            <span class="empty-state" data-empty>In attesa di immagine</span>
+            <canvas id="preview-192" width="192" height="192" class="hidden"></canvas>
+          </div>
+
+          <div class="asset-footer">
+            <span id="size-192" class="file-size">-- KB</span>
+            <button type="button" class="btn btn-sm single-dl" data-target="png192" disabled>Scarica PNG</button>
+          </div>
+        </article>
+
+        <!-- favicon.ico -->
+        <article class="card ico-card">
+          <div class="asset-header">
+            <span class="asset-title">favicon.ico</span>
+            <span class="asset-spec">16x16 + 32x32 + 48x48 px</span>
+          </div>
+
+          <div class="ico-stages checkerboard">
+            <div class="ico-slot">
+              <span class="ico-slot-label">48x48</span>
+              <div class="ico-canvas-pair">
+                <canvas id="preview-48" width="48" height="48" style="width:48px;height:48px;" title="48x48 reale"></canvas>
               </div>
-              <span class="font-mono text-[11px] text-zinc-400 text-center">48x48 px</span>
+              <span class="ico-slot-sub">1:1</span>
             </div>
 
-            <!-- 32x32 -->
-            <div class="flex flex-col items-center justify-center bg-surface/60 border border-border rounded-sm p-2.5">
-              <div class="flex items-center gap-2 mb-2 min-h-[56px]">
-                <div class="checkerboard-sm border border-border p-1 flex items-center justify-center">
-                  <canvas id="preview-32" class="w-8 h-8"></canvas>
-                </div>
-                <div class="checkerboard-sm border border-border p-1 flex items-center justify-center">
-                  <canvas id="preview-32-zoom" class="w-12 h-12 pixelated"></canvas>
-                </div>
+            <div class="ico-slot">
+              <span class="ico-slot-label">32x32</span>
+              <div class="ico-canvas-pair">
+                <canvas id="preview-32" width="32" height="32" style="width:32px;height:32px;" title="32x32 reale"></canvas>
+                <canvas id="preview-32-zoom" width="32" height="32" style="width:48px;height:48px;" title="32x32 zoom"></canvas>
               </div>
-              <span class="font-mono text-[11px] text-zinc-400 text-center">32x32 px</span>
+              <span class="ico-slot-sub">1:1 / 1.5x</span>
             </div>
 
-            <!-- 16x16 -->
-            <div class="flex flex-col items-center justify-center bg-surface/60 border border-border rounded-sm p-2.5">
-              <div class="flex items-center gap-2 mb-2 min-h-[56px]">
-                <div class="checkerboard-sm border border-border p-1.5 flex items-center justify-center">
-                  <canvas id="preview-16" class="w-4 h-4"></canvas>
-                </div>
-                <div class="checkerboard-sm border border-border p-1 flex items-center justify-center">
-                  <canvas id="preview-16-zoom" class="w-12 h-12 pixelated"></canvas>
-                </div>
+            <div class="ico-slot">
+              <span class="ico-slot-label">16x16</span>
+              <div class="ico-canvas-pair">
+                <canvas id="preview-16" width="16" height="16" style="width:16px;height:16px;" title="16x16 reale"></canvas>
+                <canvas id="preview-16-zoom" width="16" height="16" style="width:48px;height:48px;" title="16x16 zoom 3x"></canvas>
               </div>
-              <span class="font-mono text-[11px] text-zinc-400 text-center">16x16 px</span>
+              <span class="ico-slot-sub">1:1 / 3x</span>
             </div>
           </div>
 
-          <div class="mt-3 pt-2.5 border-t border-border/70 flex items-center justify-between text-xs font-mono">
-            <span id="size-ico" class="text-zinc-500">-- KB (3 directory entries)</span>
-            <button type="button" data-download="ico" class="single-dl-btn text-blue-400 hover:text-blue-300 disabled:opacity-40 disabled:pointer-events-none cursor-pointer" disabled>
-              Scarica ICO
-            </button>
+          <div class="asset-footer">
+            <span id="size-ico" class="file-size">-- KB (3 risoluzioni)</span>
+            <button type="button" class="btn btn-sm single-dl" data-target="ico" disabled>Scarica ICO</button>
           </div>
-        </div>
-
+        </article>
       </div>
     </section>
 
-    <!-- Sezione 3: Azione Principale ZIP & Snippet HTML -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-1">
-      
-      <!-- Download Pacchetto ZIP -->
-      <div class="lg:col-span-5 flex flex-col justify-between rounded-md border border-border bg-panel p-4">
-        <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">04. Esportazione Completa</span>
-          <h2 class="text-base font-semibold text-zinc-100 mt-1">Archivio favicon-pack.zip</h2>
-          <ul class="mt-2.5 space-y-1 text-xs font-mono text-zinc-400">
-            <li class="flex items-center justify-between border-b border-border/50 pb-1">
-              <span>icon-512.png</span>
-              <span class="text-zinc-500">PNG 32-bit</span>
-            </li>
-            <li class="flex items-center justify-between border-b border-border/50 pb-1">
-              <span>icon-192.png</span>
-              <span class="text-zinc-500">PNG 32-bit</span>
-            </li>
-            <li class="flex items-center justify-between">
-              <span>favicon.ico</span>
-              <span class="text-zinc-500">ICO 16x16, 32x32, 48x48</span>
-            </li>
-          </ul>
-        </div>
-
-        <button id="download-zip-btn" type="button" disabled class="mt-5 w-full py-2.5 px-4 rounded-sm bg-accent hover:bg-accentHover disabled:bg-zinc-800 disabled:text-zinc-500 disabled:cursor-not-allowed text-white font-medium text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="square" stroke-linejoin="miter" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span>Scarica favicon-pack.zip</span>
-        </button>
+    <!-- 04. Snippet HTML -->
+    <section class="card" aria-labelledby="label-html">
+      <div class="card-header">
+        <span id="label-html" class="section-label">04. Tag HTML per &lt;head&gt;</span>
+        <button id="copy-html-btn" type="button" class="btn btn-sm">Copia codice HTML</button>
       </div>
 
-      <!-- Snippet HTML -->
-      <div class="lg:col-span-7 flex flex-col justify-between rounded-md border border-border bg-panel p-4">
-        <div class="flex items-center justify-between mb-2">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">05. Integrazione HTML</span>
-            <p class="text-xs text-zinc-400 mt-0.5">Inserire all'interno del tag <code class="font-mono text-zinc-300">&lt;head&gt;</code> di <code class="font-mono text-zinc-300">index.html</code></p>
-          </div>
-          <button id="copy-html-btn" type="button" class="px-3 py-1.5 rounded-sm border border-border bg-surface hover:border-zinc-500 text-xs font-mono text-zinc-200 transition-colors cursor-pointer">
-            Copia codice
-          </button>
-        </div>
-
-        <div class="relative mt-2 flex-1 flex">
-          <pre id="html-snippet" class="w-full rounded-sm border border-border bg-surface p-3.5 font-mono text-xs text-zinc-300 overflow-x-auto leading-relaxed select-all">&lt;link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"&gt;
+      <pre id="html-snippet" class="code-box">&lt;link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"&gt;
 &lt;link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"&gt;
 &lt;link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png"&gt;
 &lt;link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png"&gt;</pre>
-        </div>
-      </div>
-
     </section>
-
-  </main>
-
-  <!-- Footer Tecnico -->
-  <footer class="border-t border-border bg-panel/40 mt-8">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-zinc-500">
-      <span>Elaborazione locale in memoria. Nessun file viene inviato a server esterni.</span>
-      <span>ICONDIR Multi-Size ICO Builder v1.0.1</span>
-    </div>
-  </footer>
+  </div>
 
   <script>
-    /**
-     * Stato dell'applicazione
-     */
-    const state = {
-      sourceImage: null,
-      sourceName: '',
-      fitMode: 'contain', // 'contain' | 'cover'
-      paddingPercent: 0,
-      transparentBg: true,
-      bgColor: '#ffffff',
-      outputs: {
-        png512: null, // Blob
-        png192: null, // Blob
-        ico: null     // Blob
-      }
-    };
+    (function () {
+      'use strict';
 
-    // Riferimenti DOM
-    const dropZone = document.getElementById('drop-zone');
-    const fileInput = document.getElementById('file-input');
-    const sourceMeta = document.getElementById('source-meta');
-    const statusBanner = document.getElementById('status-banner');
-    const statusText = document.getElementById('status-text');
-    const statusClose = document.getElementById('status-close');
-
-    const fitBtns = document.querySelectorAll('.fit-btn');
-    const paddingRange = document.getElementById('padding-range');
-    const paddingVal = document.getElementById('padding-val');
-    const bgTransparentBtn = document.getElementById('bg-transparent-btn');
-    const bgColorPicker = document.getElementById('bg-color-picker');
-    const bgColorHex = document.getElementById('bg-color-hex');
-    const bgSolidBtn = document.getElementById('bg-solid-btn');
-    const clearBtn = document.getElementById('clear-btn');
-
-    const downloadZipBtn = document.getElementById('download-zip-btn');
-    const singleDlBtns = document.querySelectorAll('.single-dl-btn');
-    const emptyPlaceholders = document.querySelectorAll('.empty-placeholder');
-    const copyHtmlBtn = document.getElementById('copy-html-btn');
-    const htmlSnippet = document.getElementById('html-snippet');
-
-    /**
-     * Mostra un messaggio di stato non invasivo
-     */
-    function showStatus(message, type = 'info') {
-      statusText.textContent = message;
-      statusBanner.classList.remove('hidden', 'border-blue-500/50', 'bg-blue-500/10', 'text-blue-200', 'border-red-500/50', 'bg-red-500/10', 'text-red-200', 'border-emerald-500/50', 'bg-emerald-500/10', 'text-emerald-200');
-      
-      if (type === 'error') {
-        statusBanner.classList.add('border-red-500/50', 'bg-red-500/10', 'text-red-200');
-      } else if (type === 'success') {
-        statusBanner.classList.add('border-emerald-500/50', 'bg-emerald-500/10', 'text-emerald-200');
-      } else {
-        statusBanner.classList.add('border-blue-500/50', 'bg-blue-500/10', 'text-blue-200');
-      }
-    }
-
-    statusClose.addEventListener('click', () => {
-      statusBanner.classList.add('hidden');
-    });
-
-    /**
-     * Formatta byte in KB leggibili
-     */
-    function formatBytes(bytes) {
-      if (!bytes) return '0 KB';
-      return (bytes / 1024).toFixed(1) + ' KB';
-    }
-
-    /**
-     * Carica un File o Blob immagine e avvia la pipeline di rendering
-     */
-    function loadImageFile(file, originLabel = 'File') {
-      if (!file || !file.type.startsWith('image/')) {
-        showStatus('Formato non valido. Seleziona o incolla un file immagine supportato.', 'error');
-        return;
-      }
-
-      const objectUrl = URL.createObjectURL(file);
-      const img = new Image();
-
-      img.onload = () => {
-        state.sourceImage = img;
-        state.sourceName = file.name || 'clipboard-image.png';
-        sourceMeta.textContent = `${state.sourceName} (${img.naturalWidth}x${img.naturalHeight} px)`;
-        showStatus(`Immagine acquisita da ${originLabel} (${img.naturalWidth}x${img.naturalHeight} px).`, 'success');
-        processAllOutputs();
-        URL.revokeObjectURL(objectUrl);
+      // Stato applicativo
+      const state = {
+        sourceImage: null,
+        sourceName: '',
+        fitMode: 'contain',
+        paddingPct: 0,
+        transparentBg: true,
+        bgColor: '#0f172a',
+        outputs: {
+          png512: null,
+          png192: null,
+          ico: null
+        }
       };
 
-      img.onerror = () => {
-        showStatus('Impossibile decodificare l\'immagine fornita.', 'error');
-        URL.revokeObjectURL(objectUrl);
-      };
+      // Riferimenti DOM
+      const dropZone = document.getElementById('drop-zone');
+      const fileInput = document.getElementById('file-input');
+      const browseBtn = document.getElementById('browse-btn');
+      const pasteBtn = document.getElementById('paste-btn');
+      const clearBtn = document.getElementById('clear-btn');
+      const downloadZipBtn = document.getElementById('download-zip-btn');
+      const copyHtmlBtn = document.getElementById('copy-html-btn');
+      const htmlSnippetEl = document.getElementById('html-snippet');
+      const sourceMeta = document.getElementById('source-meta');
+      const statusBanner = document.getElementById('status-banner');
+      const paddingRange = document.getElementById('padding-range');
+      const paddingVal = document.getElementById('padding-val');
+      const bgTransparent = document.getElementById('bg-transparent');
+      const bgColor = document.getElementById('bg-color');
+      const fitButtons = document.querySelectorAll('.seg-btn[data-fit]');
+      const singleDlBtns = document.querySelectorAll('.single-dl');
+      const emptyPlaceholders = document.querySelectorAll('[data-empty]');
 
-      img.src = objectUrl;
-    }
+      /**
+       * Mostra un messaggio di feedback nella barra di stato
+       */
+      function showStatus(message, type) {
+        statusBanner.textContent = message;
+        statusBanner.className = 'status-banner visible ' + (type || 'info');
+      }
 
-    /**
-     * Ripristina lo stato iniziale completamente vuoto
-     */
-    function resetAppState() {
-      state.sourceImage = null;
-      state.sourceName = '';
-      state.outputs.png512 = null;
-      state.outputs.png192 = null;
-      state.outputs.ico = null;
+      /**
+       * Formatta i byte in stringa leggibile (KB)
+       */
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return '-- KB';
+        return (bytes / 1024).toFixed(1) + ' KB';
+      }
 
-      fileInput.value = '';
-      sourceMeta.textContent = 'Nessun file caricato';
-      statusBanner.classList.add('hidden');
+      /**
+       * Scarica un Blob nel browser senza librerie esterne
+       */
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
 
-      // Ripristina placeholder vuoti sulle card 512 e 192
-      emptyPlaceholders.forEach(el => el.classList.remove('hidden'));
-      ['preview-512', 'preview-192'].forEach(id => {
-        const c = document.getElementById(id);
-        if (c) {
-          c.classList.add('hidden');
-          const ctx = c.getContext('2d');
-          ctx.clearRect(0, 0, c.width, c.height);
-        }
-      });
+      /**
+       * Converte un Canvas in Blob PNG tramite Promise
+       */
+      function canvasToPngBlob(canvas) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('Errore nella codifica PNG del canvas.'));
+          }, 'image/png');
+        });
+      }
 
-      // Pulisci i canvas ICO (48, 32, 16 + zoom)
-      ['preview-48', 'preview-48-zoom', 'preview-32', 'preview-32-zoom', 'preview-16', 'preview-16-zoom'].forEach(id => {
-        const c = document.getElementById(id);
-        if (c) {
-          const ctx = c.getContext('2d');
-          ctx.clearRect(0, 0, c.width, c.height);
-        }
-      });
+      /**
+       * Renderizza l'immagine sorgente su un canvas quadrato di dimensione `size`
+       */
+      function renderResizedCanvas(img, size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
 
-      document.getElementById('size-512').textContent = '-- KB';
-      document.getElementById('size-192').textContent = '-- KB';
-      document.getElementById('size-ico').textContent = '-- KB (3 directory entries)';
-
-      downloadZipBtn.disabled = true;
-      clearBtn.disabled = true;
-      singleDlBtns.forEach(btn => btn.disabled = true);
-    }
-
-    /**
-     * Disegna l'immagine sorgente su un canvas quadrato di dimensione `size`
-     * con interpolazione di alta qualità e opzioni contain/cover/padding/sfondo.
-     */
-    function renderSquareCanvas(size) {
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-
-      // Alta qualità di ridimensionamento
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-
-      // Sfondo
-      if (!state.transparentBg) {
-        ctx.fillStyle = state.bgColor;
-        ctx.fillRect(0, 0, size, size);
-      } else {
         ctx.clearRect(0, 0, size, size);
+
+        if (!state.transparentBg) {
+          ctx.fillStyle = state.bgColor;
+          ctx.fillRect(0, 0, size, size);
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        const padPx = Math.round((size * state.paddingPct) / 100);
+        const avail = Math.max(1, size - padPx * 2);
+
+        const srcW = img.naturalWidth || img.width || size;
+        const srcH = img.naturalHeight || img.height || size;
+        const srcRatio = srcW / srcH;
+
+        let drawW = avail;
+        let drawH = avail;
+
+        if (state.fitMode === 'contain') {
+          if (srcRatio > 1) {
+            drawW = avail;
+            drawH = avail / srcRatio;
+          } else {
+            drawH = avail;
+            drawW = avail * srcRatio;
+          }
+        } else {
+          // cover
+          if (srcRatio > 1) {
+            drawH = avail;
+            drawW = avail * srcRatio;
+          } else {
+            drawW = avail;
+            drawH = avail / srcRatio;
+          }
+        }
+
+        const offsetX = (size - drawW) / 2;
+        const offsetY = (size - drawH) / 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padPx, padPx, avail, avail);
+        ctx.clip();
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+        ctx.restore();
+
+        return canvas;
       }
 
-      const img = state.sourceImage;
-      if (!img) return canvas;
-
-      const sw = img.naturalWidth || img.width;
-      const sh = img.naturalHeight || img.height;
-
-      if (state.fitMode === 'cover') {
-        // Ritaglio centrato (Cover)
-        const scale = Math.max(size / sw, size / sh);
-        const dw = sw * scale;
-        const dh = sh * scale;
-        const dx = (size - dw) / 2;
-        const dy = (size - dh) / 2;
-        ctx.drawImage(img, dx, dy, dw, dh);
-      } else {
-        // Adattamento completo (Contain) con eventuale margine percentuale
-        const padPx = (size * state.paddingPercent) / 100;
-        const availSize = Math.max(1, size - padPx * 2);
-        const scale = Math.min(availSize / sw, availSize / sh);
-        const dw = sw * scale;
-        const dh = sh * scale;
-        const dx = (size - dw) / 2;
-        const dy = (size - dh) / 2;
-        ctx.drawImage(img, dx, dy, dw, dh);
+      /**
+       * Copia un canvas elaborato sul rispettivo canvas di anteprima nel DOM
+       */
+      function paintPreviewCanvas(targetId, sourceCanvas) {
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        target.width = sourceCanvas.width;
+        target.height = sourceCanvas.height;
+        const ctx = target.getContext('2d');
+        ctx.clearRect(0, 0, target.width, target.height);
+        ctx.drawImage(sourceCanvas, 0, 0);
       }
 
-      return canvas;
-    }
+      /**
+       * Costruisce un file binario .ico conforme alle specifiche ICONDIR
+       * includendo piu' immagini PNG (16x16, 32x32, 48x48)
+       */
+      async function buildMultiResIcoBlob(entries) {
+        const count = entries.length;
+        const headerSize = 6;
+        const dirEntrySize = 16;
+        const dirTotalSize = headerSize + count * dirEntrySize;
 
-    /**
-     * Converte un HTMLCanvasElement in Blob PNG e Uint8Array
-     */
-    function canvasToPngData(canvas) {
-      return new Promise((resolve) => {
-        canvas.toBlob(async (blob) => {
-          const arrayBuffer = await blob.arrayBuffer();
-          resolve({
-            blob,
-            bytes: new Uint8Array(arrayBuffer)
+        const buffers = [];
+        let totalPayloadSize = 0;
+
+        for (let i = 0; i < count; i++) {
+          const ab = await entries[i].blob.arrayBuffer();
+          buffers.push(new Uint8Array(ab));
+          totalPayloadSize += ab.byteLength;
+        }
+
+        const outBuffer = new ArrayBuffer(dirTotalSize + totalPayloadSize);
+        const view = new DataView(outBuffer);
+        const outBytes = new Uint8Array(outBuffer);
+
+        // ICONDIR Header (6 byte)
+        view.setUint16(0, 0, true);     // idReserved = 0
+        view.setUint16(2, 1, true);     // idType = 1 (ICO)
+        view.setUint16(4, count, true); // idCount = numero immagini
+
+        let currentOffset = dirTotalSize;
+
+        for (let i = 0; i < count; i++) {
+          const size = entries[i].size;
+          const pngBytes = buffers[i];
+          const entryPos = headerSize + i * dirEntrySize;
+
+          // ICONDIRENTRY (16 byte)
+          view.setUint8(entryPos + 0, size >= 256 ? 0 : size); // bWidth
+          view.setUint8(entryPos + 1, size >= 256 ? 0 : size); // bHeight
+          view.setUint8(entryPos + 2, 0);                      // bColorCount (0 = >=8bpp)
+          view.setUint8(entryPos + 3, 0);                      // bReserved
+          view.setUint16(entryPos + 4, 1, true);               // wPlanes
+          view.setUint16(entryPos + 6, 32, true);              // wBitCount (32-bit RGBA)
+          view.setUint32(entryPos + 8, pngBytes.byteLength, true); // dwBytesInRes
+          view.setUint32(entryPos + 12, currentOffset, true);      // dwImageOffset
+
+          outBytes.set(pngBytes, currentOffset);
+          currentOffset += pngBytes.byteLength;
+        }
+
+        return new Blob([outBuffer], { type: 'image/x-icon' });
+      }
+
+      /**
+       * Calcolo tabella CRC32 per generatore ZIP puro in JavaScript
+       */
+      const CRC32_TABLE = (function () {
+        const table = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          table[i] = c >>> 0;
+        }
+        return table;
+      })();
+
+      function computeCrc32(uint8Arr) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < uint8Arr.length; i++) {
+          crc = CRC32_TABLE[(crc ^ uint8Arr[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      /**
+       * Generatore di archivi ZIP (STORE senza compressione, compatibile 100% ovunque)
+       * Zero dipendenze esterne, funziona anche in iframe sandboxed/offline
+       */
+      async function buildZipBlob(files) {
+        const encoder = new TextEncoder();
+        const fileRecords = [];
+        let offset = 0;
+
+        for (let i = 0; i < files.length; i++) {
+          const nameBytes = encoder.encode(files[i].name);
+          const dataBytes = new Uint8Array(await files[i].blob.arrayBuffer());
+          const crc = computeCrc32(dataBytes);
+
+          // Local File Header (30 byte + lunghezza nome)
+          const localHeader = new ArrayBuffer(30 + nameBytes.length);
+          const lv = new DataView(localHeader);
+          lv.setUint32(0, 0x04034b50, true); // Local file header signature
+          lv.setUint16(4, 20, true);         // Version needed to extract (2.0)
+          lv.setUint16(6, 0x0800, true);     // General purpose bit flag (UTF-8)
+          lv.setUint16(8, 0, true);          // Compression method: 0 = STORE
+          lv.setUint16(10, 0, true);         // File last mod time
+          lv.setUint16(12, 0x0021, true);    // File last mod date
+          lv.setUint32(14, crc, true);       // CRC-32
+          lv.setUint32(18, dataBytes.length, true); // Compressed size
+          lv.setUint32(22, dataBytes.length, true); // Uncompressed size
+          lv.setUint16(26, nameBytes.length, true); // File name length
+          lv.setUint16(28, 0, true);         // Extra field length
+          new Uint8Array(localHeader).set(nameBytes, 30);
+
+          fileRecords.push({
+            nameBytes,
+            dataBytes,
+            crc,
+            localHeader: new Uint8Array(localHeader),
+            localHeaderOffset: offset
           });
-        }, 'image/png');
-      });
-    }
 
-    /**
-     * Costruisce un vero file binario .ICO multi-risoluzione (es. 16x16, 32x32 e 48x48)
-     * seguendo la specifica Microsoft ICONDIR + ICONDIRENTRY con payload PNG incapsulati.
-     */
-    function buildMultiResolutionIco(pngEntries) {
-      // Header ICONDIR: 6 byte
-      // Ogni ICONDIRENTRY: 16 byte
-      const count = pngEntries.length;
-      const headerSize = 6 + count * 16;
-      let totalSize = headerSize;
+          offset += localHeader.byteLength + dataBytes.length;
+        }
 
-      for (const entry of pngEntries) {
-        totalSize += entry.bytes.byteLength;
+        const centralDirStart = offset;
+        const centralDirChunks = [];
+        let centralDirSize = 0;
+
+        for (let i = 0; i < fileRecords.length; i++) {
+          const rec = fileRecords[i];
+          const cdHeader = new ArrayBuffer(46 + rec.nameBytes.length);
+          const cv = new DataView(cdHeader);
+          cv.setUint32(0, 0x02014b50, true); // Central directory file header signature
+          cv.setUint16(4, 20, true);         // Version made by
+          cv.setUint16(6, 20, true);         // Version needed to extract
+          cv.setUint16(8, 0x0800, true);     // UTF-8 flag
+          cv.setUint16(10, 0, true);         // Compression method: STORE
+          cv.setUint16(12, 0, true);         // Last mod time
+          cv.setUint16(14, 0x0021, true);    // Last mod date
+          cv.setUint32(16, rec.crc, true);   // CRC-32
+          cv.setUint32(20, rec.dataBytes.length, true); // Compressed size
+          cv.setUint32(24, rec.dataBytes.length, true); // Uncompressed size
+          cv.setUint16(28, rec.nameBytes.length, true); // File name length
+          cv.setUint16(30, 0, true);         // Extra field length
+          cv.setUint16(32, 0, true);         // File comment length
+          cv.setUint16(34, 0, true);         // Disk number start
+          cv.setUint16(36, 0, true);         // Internal file attributes
+          cv.setUint32(38, 0, true);         // External file attributes
+          cv.setUint32(42, rec.localHeaderOffset, true); // Relative offset of local header
+          new Uint8Array(cdHeader).set(rec.nameBytes, 46);
+
+          const cdBytes = new Uint8Array(cdHeader);
+          centralDirChunks.push(cdBytes);
+          centralDirSize += cdBytes.length;
+        }
+
+        // End of Central Directory Record (22 byte)
+        const eocd = new ArrayBuffer(22);
+        const ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054b50, true); // EOCD signature
+        ev.setUint16(4, 0, true);          // Number of this disk
+        ev.setUint16(6, 0, true);          // Disk where central directory starts
+        ev.setUint16(8, fileRecords.length, true);  // Entries on this disk
+        ev.setUint16(10, fileRecords.length, true); // Total entries
+        ev.setUint32(12, centralDirSize, true);     // Size of central directory
+        ev.setUint32(16, centralDirStart, true);    // Offset of start of central directory
+        ev.setUint16(20, 0, true);         // ZIP file comment length
+
+        const parts = [];
+        for (let i = 0; i < fileRecords.length; i++) {
+          parts.push(fileRecords[i].localHeader, fileRecords[i].dataBytes);
+        }
+        for (let i = 0; i < centralDirChunks.length; i++) {
+          parts.push(centralDirChunks[i]);
+        }
+        parts.push(new Uint8Array(eocd));
+
+        return new Blob(parts, { type: 'application/zip' });
       }
 
-      const buffer = new ArrayBuffer(totalSize);
-      const view = new DataView(buffer);
-      const outputBytes = new Uint8Array(buffer);
+      /**
+       * Elabora tutte le risoluzioni (512, 192, 48, 32, 16) e aggiorna le anteprime
+       */
+      async function processAllOutputs() {
+        if (!state.sourceImage) return;
 
-      // 1. ICONDIR Header (6 bytes)
-      view.setUint16(0, 0, true);     // idReserved: deve essere 0
-      view.setUint16(2, 1, true);     // idType: 1 = ICO (2 = CUR)
-      view.setUint16(4, count, true); // idCount: numero di immagini
+        try {
+          const canvas512 = renderResizedCanvas(state.sourceImage, 512);
+          const canvas192 = renderResizedCanvas(state.sourceImage, 192);
+          const canvas48 = renderResizedCanvas(state.sourceImage, 48);
+          const canvas32 = renderResizedCanvas(state.sourceImage, 32);
+          const canvas16 = renderResizedCanvas(state.sourceImage, 16);
 
-      let currentOffset = headerSize;
+          // Mostra canvas 512 e 192 e nascondi i placeholder vuoti
+          emptyPlaceholders.forEach((el) => el.classList.add('hidden'));
+          const p512 = document.getElementById('preview-512');
+          const p192 = document.getElementById('preview-192');
+          p512.classList.remove('hidden');
+          p192.classList.remove('hidden');
 
-      // 2. ICONDIRENTRY per ciascuna risoluzione (16 bytes cad.)
-      for (let i = 0; i < count; i++) {
-        const entry = pngEntries[i];
-        const entryPos = 6 + i * 16;
-        const dimByte = entry.size >= 256 ? 0 : entry.size;
+          paintPreviewCanvas('preview-512', canvas512);
+          paintPreviewCanvas('preview-192', canvas192);
+          paintPreviewCanvas('preview-48', canvas48);
+          paintPreviewCanvas('preview-32', canvas32);
+          paintPreviewCanvas('preview-32-zoom', canvas32);
+          paintPreviewCanvas('preview-16', canvas16);
+          paintPreviewCanvas('preview-16-zoom', canvas16);
 
-        view.setUint8(entryPos + 0, dimByte);               // bWidth
-        view.setUint8(entryPos + 1, dimByte);               // bHeight
-        view.setUint8(entryPos + 2, 0);                     // bColorCount (0 = >= 8bpp)
-        view.setUint8(entryPos + 3, 0);                     // bReserved (0)
-        view.setUint16(entryPos + 4, 1, true);              // wPlanes (1)
-        view.setUint16(entryPos + 6, 32, true);             // wBitCount (32-bit RGBA)
-        view.setUint32(entryPos + 8, entry.bytes.byteLength, true); // dwBytesInRes
-        view.setUint32(entryPos + 12, currentOffset, true); // dwImageOffset
+          // Genera i Blob binari
+          const [blob512, blob192, blob48, blob32, blob16] = await Promise.all([
+            canvasToPngBlob(canvas512),
+            canvasToPngBlob(canvas192),
+            canvasToPngBlob(canvas48),
+            canvasToPngBlob(canvas32),
+            canvasToPngBlob(canvas16)
+          ]);
 
-        // Copia payload PNG nell'offset calcolato
-        outputBytes.set(entry.bytes, currentOffset);
-        currentOffset += entry.bytes.byteLength;
+          const icoBlob = await buildMultiResIcoBlob([
+            { size: 16, blob: blob16 },
+            { size: 32, blob: blob32 },
+            { size: 48, blob: blob48 }
+          ]);
+
+          state.outputs.png512 = blob512;
+          state.outputs.png192 = blob192;
+          state.outputs.ico = icoBlob;
+
+          document.getElementById('size-512').textContent = formatBytes(blob512.size);
+          document.getElementById('size-192').textContent = formatBytes(blob192.size);
+          document.getElementById('size-ico').textContent = formatBytes(icoBlob.size) + ' (3 risoluzioni)';
+
+          downloadZipBtn.disabled = false;
+          clearBtn.disabled = false;
+          singleDlBtns.forEach((btn) => { btn.disabled = false; });
+        } catch (err) {
+          showStatus('Errore durante la generazione delle icone: ' + err.message, 'error');
+        }
       }
 
-      return new Blob([buffer], { type: 'image/x-icon' });
-    }
+      /**
+       * Carica un File o Blob immagine e avvia la generazione
+       */
+      function loadImageFile(file, originLabel) {
+        if (!file || (file.type && !file.type.startsWith('image/'))) {
+          showStatus('Formato non valido. Seleziona o incolla un file immagine supportato.', 'error');
+          return;
+        }
 
-    /**
-     * Rigenera tutte le risoluzioni (512, 192, 48, 32, 16), aggiorna le anteprime e prepara i Blob
-     */
-    async function processAllOutputs() {
-      if (!state.sourceImage) return;
-
-      const canvas512 = renderSquareCanvas(512);
-      const canvas192 = renderSquareCanvas(192);
-      const canvas48  = renderSquareCanvas(48);
-      const canvas32  = renderSquareCanvas(32);
-      const canvas16  = renderSquareCanvas(16);
-
-      // Mostra i canvas 512/192 e nascondi i placeholder "Vuoto"
-      emptyPlaceholders.forEach(el => el.classList.add('hidden'));
-      document.getElementById('preview-512').classList.remove('hidden');
-      document.getElementById('preview-192').classList.remove('hidden');
-
-      // Aggiorna anteprime visive
-      paintPreviewCanvas('preview-512', canvas512);
-      paintPreviewCanvas('preview-192', canvas192);
-      paintPreviewCanvas('preview-48', canvas48);
-      paintPreviewCanvas('preview-48-zoom', canvas48);
-      paintPreviewCanvas('preview-32', canvas32);
-      paintPreviewCanvas('preview-32-zoom', canvas32);
-      paintPreviewCanvas('preview-16', canvas16);
-      paintPreviewCanvas('preview-16-zoom', canvas16);
-
-      // Genera dati binari PNG
-      const [data512, data192, data48, data32, data16] = await Promise.all([
-        canvasToPngData(canvas512),
-        canvasToPngData(canvas192),
-        canvasToPngData(canvas48),
-        canvasToPngData(canvas32),
-        canvasToPngData(canvas16)
-      ]);
-
-      // Costruisci favicon.ico multi-risoluzione (16x16, 32x32 e 48x48)
-      const icoBlob = buildMultiResolutionIco([
-        { size: 16, bytes: data16.bytes },
-        { size: 32, bytes: data32.bytes },
-        { size: 48, bytes: data48.bytes }
-      ]);
-
-      state.outputs.png512 = data512.blob;
-      state.outputs.png192 = data192.blob;
-      state.outputs.ico = icoBlob;
-
-      // Aggiorna dimensioni file nell'interfaccia
-      document.getElementById('size-512').textContent = formatBytes(data512.blob.size);
-      document.getElementById('size-192').textContent = formatBytes(data192.blob.size);
-      document.getElementById('size-ico').textContent = `${formatBytes(icoBlob.size)} (16x16 + 32x32 + 48x48)`;
-
-      // Abilita pulsanti di download e reset
-      downloadZipBtn.disabled = false;
-      clearBtn.disabled = false;
-      singleDlBtns.forEach(btn => btn.disabled = false);
-    }
-
-    /**
-     * Trigger download di un Blob con nome file specifico
-     */
-    function triggerDownload(blob, filename) {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    /**
-     * Eventi Drag & Drop e File Input
-     */
-    fileInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) {
-        loadImageFile(e.target.files[0], 'Selettore file');
+        const reader = new FileReader();
+        reader.onload = () => {
+          loadImageFromDataUrl(reader.result, originLabel, file.name || 'clipboard-image.png');
+        };
+        reader.onerror = () => {
+          showStatus('Errore nella lettura del file immagine.', 'error');
+        };
+        reader.readAsDataURL(file);
       }
-    });
 
-    ['dragenter', 'dragover'].forEach(evtName => {
-      dropZone.addEventListener(evtName, (e) => {
-        e.preventDefault();
+      /**
+       * Carica un'immagine da Data URL (piu' compatibile anche in iframe sandboxed)
+       */
+      function loadImageFromDataUrl(dataUrl, originLabel, displayName) {
+        const img = new Image();
+        img.onload = () => {
+          state.sourceImage = img;
+          state.sourceName = displayName || 'clipboard-image.png';
+          sourceMeta.textContent = state.sourceName + ' (' + img.naturalWidth + 'x' + img.naturalHeight + ' px)';
+          showStatus('Immagine acquisita da ' + originLabel + ' (' + img.naturalWidth + 'x' + img.naturalHeight + ' px).', 'success');
+          processAllOutputs();
+        };
+        img.onerror = () => {
+          showStatus('Impossibile decodificare l\'immagine fornita.', 'error');
+        };
+        img.src = dataUrl;
+      }
+
+      /**
+       * Ripristina lo stato iniziale completamente vuoto
+       */
+      function resetAppState() {
+        state.sourceImage = null;
+        state.sourceName = '';
+        state.outputs.png512 = null;
+        state.outputs.png192 = null;
+        state.outputs.ico = null;
+
+        fileInput.value = '';
+        sourceMeta.textContent = 'Nessun file caricato';
+        statusBanner.className = 'status-banner';
+        statusBanner.textContent = '';
+
+        emptyPlaceholders.forEach((el) => el.classList.remove('hidden'));
+
+        ['preview-512', 'preview-192'].forEach((id) => {
+          const c = document.getElementById(id);
+          if (c) {
+            c.classList.add('hidden');
+            c.getContext('2d').clearRect(0, 0, c.width, c.height);
+          }
+        });
+
+        ['preview-48', 'preview-32', 'preview-32-zoom', 'preview-16', 'preview-16-zoom'].forEach((id) => {
+          const c = document.getElementById(id);
+          if (c) {
+            c.getContext('2d').clearRect(0, 0, c.width, c.height);
+          }
+        });
+
+        document.getElementById('size-512').textContent = '-- KB';
+        document.getElementById('size-192').textContent = '-- KB';
+        document.getElementById('size-ico').textContent = '-- KB (3 risoluzioni)';
+
+        downloadZipBtn.disabled = true;
+        clearBtn.disabled = true;
+        singleDlBtns.forEach((btn) => { btn.disabled = true; });
+      }
+
+      /**
+       * Feedback visivo rapido sulla drop-zone quando si incolla
+       */
+      function flashDropZone() {
+        dropZone.classList.add('paste-flash');
+        setTimeout(() => dropZone.classList.remove('paste-flash'), 450);
+      }
+
+      /**
+       * Estrae immagini da clipboardData (items, files, HTML o testo data:image/)
+       */
+      function extractImageFromDataTransfer(dt) {
+        if (!dt) return false;
+
+        if (dt.items && dt.items.length > 0) {
+          for (let i = 0; i < dt.items.length; i++) {
+            const item = dt.items[i];
+            if (item.kind === 'file' && item.type && item.type.startsWith('image/')) {
+              const blob = item.getAsFile();
+              if (blob) {
+                flashDropZone();
+                const ext = (blob.type.split('/')[1] || 'png').replace('+xml', '');
+                loadImageFile(blob, 'Clipboard (Ctrl+V)');
+                state.sourceName = 'clipboard-paste.' + ext;
+                return true;
+              }
+            }
+          }
+        }
+
+        if (dt.files && dt.files.length > 0) {
+          for (let i = 0; i < dt.files.length; i++) {
+            const file = dt.files[i];
+            if (file.type && file.type.startsWith('image/')) {
+              flashDropZone();
+              loadImageFile(file, 'Clipboard (Ctrl+V)');
+              return true;
+            }
+          }
+        }
+
+        const htmlData = dt.getData ? dt.getData('text/html') : '';
+        if (htmlData) {
+          const match = htmlData.match(/src=["'](data:image\/[^"']+)["']/i);
+          if (match && match[1]) {
+            flashDropZone();
+            loadImageFromDataUrl(match[1], 'Clipboard HTML (Ctrl+V)', 'clipboard-image.png');
+            return true;
+          }
+        }
+
+        const textData = dt.getData ? dt.getData('text/plain').trim() : '';
+        if (textData && /^data:image\/[a-zA-Z0-9.+-]+;base64,/i.test(textData)) {
+          flashDropZone();
+          loadImageFromDataUrl(textData, 'Clipboard Data URI (Ctrl+V)', 'clipboard-image.png');
+          return true;
+        }
+
+        return false;
+      }
+
+      // Listener globale paste su window e document
+      let lastPasteTs = 0;
+      function handleGlobalPaste(e) {
+        if (e.timeStamp && e.timeStamp === lastPasteTs) return;
+        const dt = e.clipboardData || window.clipboardData;
+        if (!dt) return;
+
+        if (extractImageFromDataTransfer(dt)) {
+          lastPasteTs = e.timeStamp || Date.now();
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+
+      window.addEventListener('paste', handleGlobalPaste, true);
+      document.addEventListener('paste', handleGlobalPaste, true);
+
+      // Pulsante Incolla da Appunti
+      pasteBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        dropZone.classList.add('border-blue-500', 'bg-blue-500/5');
-      });
-    });
+        dropZone.focus({ preventScroll: true });
 
-    ['dragleave', 'drop'].forEach(evtName => {
-      dropZone.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dropZone.classList.remove('border-blue-500', 'bg-blue-500/5');
-      });
-    });
-
-    dropZone.addEventListener('drop', (e) => {
-      const files = e.dataTransfer?.files;
-      if (files && files[0]) {
-        loadImageFile(files[0], 'Drag & Drop');
-      }
-    });
-
-    /**
-     * Supporto nativo Clipboard (Ctrl+V / Cmd+V su tutta la finestra)
-     */
-    window.addEventListener('paste', (e) => {
-      const items = e.clipboardData?.items;
-      if (!items) return;
-
-      for (let i = 0; i < items.length; i++) {
-        if (items[i].type.startsWith('image/')) {
-          const blob = items[i].getAsFile();
-          if (blob) {
-            e.preventDefault();
-            // Feedback visivo immediato sulla drop-zone
-            dropZone.classList.add('border-emerald-500', 'bg-emerald-500/10');
-            setTimeout(() => {
-              dropZone.classList.remove('border-emerald-500', 'bg-emerald-500/10');
-            }, 450);
-
-            const ext = blob.type.split('/')[1] || 'png';
-            const namedFile = new File([blob], `clipboard-paste.${ext}`, { type: blob.type });
-            loadImageFile(namedFile, 'Clipboard (Ctrl+V)');
+        if (navigator.clipboard && typeof navigator.clipboard.read === 'function') {
+          try {
+            const items = await navigator.clipboard.read();
+            for (const item of items) {
+              const imageType = item.types.find((t) => t.startsWith('image/'));
+              if (imageType) {
+                const blob = await item.getType(imageType);
+                flashDropZone();
+                loadImageFile(blob, 'Pulsante Incolla');
+                return;
+              }
+            }
+            showStatus('Nessuna immagine trovata negli appunti. Copia un\'immagine e riprova.', 'error');
+            return;
+          } catch (_) {
+            showStatus('Premi Ctrl+V / Cmd+V sulla pagina per incollare l\'immagine dagli appunti.', 'info');
             return;
           }
         }
-      }
-    });
 
-    /**
-     * Controlli opzioni di ritaglio, margine e sfondo
-     */
-    fitBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.fitMode = btn.dataset.fit;
-        fitBtns.forEach(b => {
-          b.classList.remove('border-blue-500', 'bg-blue-500/10', 'text-blue-300');
-          b.classList.add('border-border', 'bg-surface', 'text-zinc-300');
+        showStatus('Premi Ctrl+V / Cmd+V sulla pagina per incollare l\'immagine dagli appunti.', 'info');
+      });
+
+      // Sfoglia file & Drag and Drop
+      browseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+
+      dropZone.addEventListener('click', () => {
+        dropZone.focus({ preventScroll: true });
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadImageFile(e.target.files[0], 'Selettore file');
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add('drag-over');
         });
-        btn.classList.remove('border-border', 'bg-surface', 'text-zinc-300');
-        btn.classList.add('border-blue-500', 'bg-blue-500/10', 'text-blue-300');
+      });
 
-        paddingRange.disabled = state.fitMode === 'cover';
-        paddingRange.parentElement.classList.toggle('opacity-40', state.fitMode === 'cover');
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove('drag-over');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files[0]) {
+          loadImageFile(files[0], 'Drag & Drop');
+        }
+      });
+
+      // Controlli parametri
+      fitButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          fitButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.fitMode = btn.getAttribute('data-fit');
+          processAllOutputs();
+        });
+      });
+
+      paddingRange.addEventListener('input', (e) => {
+        state.paddingPct = parseInt(e.target.value, 10) || 0;
+        paddingVal.textContent = state.paddingPct + '%';
         processAllOutputs();
       });
-    });
 
-    paddingRange.addEventListener('input', (e) => {
-      state.paddingPercent = parseInt(e.target.value, 10) || 0;
-      paddingVal.textContent = `${state.paddingPercent}%`;
-      processAllOutputs();
-    });
-
-    function updateBgUI() {
-      if (state.transparentBg) {
-        bgTransparentBtn.classList.add('border-blue-500', 'bg-blue-500/10', 'text-blue-300');
-        bgTransparentBtn.classList.remove('border-border', 'bg-surface', 'text-zinc-400');
-        bgSolidBtn.classList.remove('text-blue-300', 'font-semibold');
-        bgSolidBtn.classList.add('text-zinc-400');
-      } else {
-        bgTransparentBtn.classList.remove('border-blue-500', 'bg-blue-500/10', 'text-blue-300');
-        bgTransparentBtn.classList.add('border-border', 'bg-surface', 'text-zinc-400');
-        bgSolidBtn.classList.add('text-blue-300', 'font-semibold');
-        bgSolidBtn.classList.remove('text-zinc-400');
-      }
-    }
-
-    bgTransparentBtn.addEventListener('click', () => {
-      state.transparentBg = true;
-      updateBgUI();
-      processAllOutputs();
-    });
-
-    bgColorPicker.addEventListener('input', (e) => {
-      state.bgColor = e.target.value;
-      bgColorHex.textContent = state.bgColor.toUpperCase();
-      state.transparentBg = false;
-      updateBgUI();
-      processAllOutputs();
-    });
-
-    bgSolidBtn.addEventListener('click', () => {
-      state.transparentBg = false;
-      updateBgUI();
-      processAllOutputs();
-    });
-
-    clearBtn.addEventListener('click', resetAppState);
-
-    /**
-     * Download singoli file
-     */
-    singleDlBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const type = btn.dataset.download;
-        if (type === '512') triggerDownload(state.outputs.png512, 'icon-512.png');
-        if (type === '192') triggerDownload(state.outputs.png192, 'icon-192.png');
-        if (type === 'ico') triggerDownload(state.outputs.ico, 'favicon.ico');
+      bgTransparent.addEventListener('change', (e) => {
+        state.transparentBg = e.target.checked;
+        bgColor.disabled = state.transparentBg;
+        processAllOutputs();
       });
-    });
 
-    /**
-     * Generazione e download archivio ZIP unico tramite JSZip
-     */
-    downloadZipBtn.addEventListener('click', async () => {
-      if (!state.outputs.png512 || !state.outputs.png192 || !state.outputs.ico) return;
+      bgColor.addEventListener('input', (e) => {
+        state.bgColor = e.target.value;
+        processAllOutputs();
+      });
 
-      try {
-        downloadZipBtn.disabled = true;
-        const zip = new JSZip();
-        zip.file('icon-192.png', state.outputs.png192);
-        zip.file('icon-512.png', state.outputs.png512);
-        zip.file('favicon.ico', state.outputs.ico);
+      // Reset
+      clearBtn.addEventListener('click', () => {
+        resetAppState();
+        dropZone.focus({ preventScroll: true });
+      });
 
-        const zipBlob = await zip.generateAsync({
-          type: 'blob',
-          compression: 'DEFLATE',
-          compressionOptions: { level: 6 }
+      // Download singoli file
+      singleDlBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-target');
+          if (target === 'png512' && state.outputs.png512) {
+            triggerDownload(state.outputs.png512, 'icon-512.png');
+          } else if (target === 'png192' && state.outputs.png192) {
+            triggerDownload(state.outputs.png192, 'icon-192.png');
+          } else if (target === 'ico' && state.outputs.ico) {
+            triggerDownload(state.outputs.ico, 'favicon.ico');
+          }
         });
+      });
 
-        triggerDownload(zipBlob, 'favicon-pack.zip');
-        showStatus('Archivio favicon-pack.zip generato e scaricato con successo.', 'success');
-      } catch (err) {
-        showStatus('Errore durante la creazione dell\'archivio ZIP.', 'error');
-      } finally {
-        downloadZipBtn.disabled = false;
-      }
-    });
+      // Download ZIP completo (generato localmente senza librerie esterne)
+      downloadZipBtn.addEventListener('click', async () => {
+        if (!state.outputs.png512 || !state.outputs.png192 || !state.outputs.ico) return;
+        try {
+          const zipBlob = await buildZipBlob([
+            { name: 'icon-512.png', blob: state.outputs.png512 },
+            { name: 'icon-192.png', blob: state.outputs.png192 },
+            { name: 'favicon.ico', blob: state.outputs.ico }
+          ]);
+          triggerDownload(zipBlob, 'favicon-pack.zip');
+          showStatus('Archivio favicon-pack.zip generato e scaricato.', 'success');
+        } catch (err) {
+          showStatus('Errore nella creazione dello ZIP: ' + err.message, 'error');
+        }
+      });
 
-    /**
-     * Copia codice HTML negli appunti (compatibile con iframe sandbox)
-     */
-    copyHtmlBtn.addEventListener('click', () => {
-      const codeText = htmlSnippet.textContent;
-      const textarea = document.createElement('textarea');
-      textarea.value = codeText;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
+      // Copia snippet HTML (compatibile con iframe sandboxed via textarea + execCommand)
+      copyHtmlBtn.addEventListener('click', () => {
+        const text = htmlSnippetEl.textContent;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          const orig = copyHtmlBtn.textContent;
+          copyHtmlBtn.textContent = 'Copiato';
+          setTimeout(() => { copyHtmlBtn.textContent = orig; }, 1600);
+        } catch (_) {
+          showStatus('Seleziona manualmente il codice HTML per copiarlo.', 'info');
+        }
+        document.body.removeChild(ta);
+      });
 
-      try {
-        document.execCommand('copy');
-        const originalText = copyHtmlBtn.textContent;
-        copyHtmlBtn.textContent = 'Copiato';
-        copyHtmlBtn.classList.add('border-emerald-500', 'text-emerald-300');
-        setTimeout(() => {
-          copyHtmlBtn.textContent = originalText;
-          copyHtmlBtn.classList.remove('border-emerald-500', 'text-emerald-300');
-        }, 1600);
-      } catch (err) {
-        showStatus('Impossibile copiare automaticamente. Seleziona il testo manualmente.', 'error');
-      } finally {
-        document.body.removeChild(textarea);
-      }
-    });
-
-    // Inizializzazione allo stato vuoto
-    window.addEventListener('DOMContentLoaded', () => {
+      // Avvio allo stato vuoto
       resetAppState();
-    });
+    })();
   </script>
 </body>
 </html>
